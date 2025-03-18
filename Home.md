@@ -4,3 +4,4 @@
 | -------------| ------------| ----------- |
 | OpenAPI-UI | aaa | aaa |
 | OpenAPI-Generator | Genera automáticamente código a partir de un archivo de especificación OpenAPI | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90Generator)|
+| H2-DB | Base de datos en memoria para desarrollo rápido |  |
