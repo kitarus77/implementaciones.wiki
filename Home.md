@@ -3,4 +3,4 @@
 | Denominación | Descripción | Guía de uso |
 | -------------| ------------| ----------- |
 | OpenAPI-UI | aaa | aaa |
-| OpenAPI-Generator | aaa | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90Generator)|
+| OpenAPI-Generator | Genera automáticamente código a partir de un archivo de especificación OpenAPI | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90Generator)|
