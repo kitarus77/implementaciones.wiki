@@ -4,9 +4,11 @@ Con la configuración que hemos puesto estamos utilizando el patrón delegate. C
 ![image](https://github.com/user-attachments/assets/6e41ab38-7b2d-4936-9a47-2ea4ff49aa13)
 
 ## Implementar el Delegate
-Como comentábamos anteriormente, todo lo referente al manejo del controlador queda totalmente automatizado, por lo que solo tenemos que preocuparnos de crear un @Service que extienda de nuestro Delegate (que podemos encontrar en la carpeta "build"). Deberemos sobrescribir el método de este Delegate, ya que es una interfaz con un método declarado como default debemos de hacerlo a través del IDE con click derecho y Generate/Override Methods (en función del IDE esto puede variar).
+Como mencionamos anteriormente, todo lo relacionado con el manejo del controlador está completamente automatizado. Por lo tanto, solo necesitamos preocuparnos por crear un Service que extienda de nuestro Delegate (el cual podemos encontrar en la carpeta "build"). 
 
-A continuación se presenta un ejemplo de creación de un service implementando un Delegate:
+Una vez creado el Service, debemos sobrescribir el método de este Delegate, ya que se trata de una interfaz con un método declarado como default. Para hacerlo, podemos utilizar el IDE, haciendo clic derecho y seleccionando la opción Generate > Override Methods (según el IDE, esta opción puede variar).
+
+A continuación se presenta un ejemplo de creación de un Service implementando un Delegate:
 ```java
 import com.example.implementations.api.HelloApiDelegate;    # Clase autogenerada en la carpeta build
 import com.example.implementations.model.GetHelloWorld200Response;    # Clase autogenerada en la carpeta build
