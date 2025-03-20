@@ -117,3 +117,6 @@ springBoot {
     mainClass = 'com.example.implementations.ImplementationsApplication'
 }
 ```
+
+## Uso de openapi generator
+Para el uso de openapi generator se ha preparado una documentación específica que puedes consultar en el siguiente enlace, [guía de uso de openapi generator](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90Generator%E2%80%90Uso)
