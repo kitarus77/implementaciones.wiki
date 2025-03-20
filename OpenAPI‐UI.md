@@ -90,4 +90,4 @@ springdoc:
 
 Esto habilitaría diferentes grupos para documentación, por ejemplo, uno para la versión pública y otro para una versión privada de la API.
 
-PAra saber más sobre el uso de grupos y de la restricción de accesos a la API sigue el siguiente enlace, 
+PAra saber más sobre el uso de grupos y de la restricción de accesos a la API sigue el siguiente enlace, [privatizar partes de la API](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90UI%E2%80%90Private)
