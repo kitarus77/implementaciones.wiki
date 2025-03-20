@@ -36,6 +36,7 @@ Para ampliar la información sobre el archivo de definición de la API, consulta
 ## Configurar el archivo build.gradle
 ### Añadir el plugin de openApi generator
 En el archivo build.gradle añadir dentro de la sección de plugins la siguiente linea
+
 ```gradle
 plugins {
     id 'org.openapi.generator' version '7.8.0'
@@ -43,6 +44,7 @@ plugins {
 ```
 
 ## Añadir las dependencias necesarias
+
 ```gradle
 dependencies {
     // OpenApi generator
@@ -55,7 +57,8 @@ dependencies {
 ```
 
 ### Añadir una función para la configuración de openApi generator
-````gradle
+
+```gradle
 openApiGenerate {
     generatorName = 'spring'
     inputSpec = "$projectDir/src/main/resources/openApi.yml"
@@ -70,6 +73,7 @@ openApiGenerate {
 ```
 
 ### Añadir la task para lanzarla
+
 ```gradle
 tasks.register('generateOpenApi', org.openapitools.generator.gradle.plugin.tasks.GenerateTask) {
 	group = 'build'
@@ -87,21 +91,27 @@ tasks.register('generateOpenApi', org.openapitools.generator.gradle.plugin.tasks
 ```
 
 ### Asegurar que la tarea generateOpenApi se ejecute antes de compilar, procesar recursos y empaquetar
+```gradle
 compileJava.dependsOn tasks.named('generateOpenApi')
 processResources.dependsOn tasks.named('generateOpenApi')
 build.dependsOn tasks.named('generateOpenApi')
 bootJar.dependsOn tasks.named('generateOpenApi')
 bootRun.dependsOn tasks.named('generateOpenApi')
+```
 
 ### Configuración para compilar el código generado y los recursos
+
+```gradle
 sourceSets {
     main {
 	java.srcDir "$buildDir/generated/src/main/java"
 	resources.srcDir "$buildDir/generated/src/main/resources"
     }
 }
+```
 
 ### Declarar la clase de inicio de spring
+
 ```gradle
 springBoot {
     mainClass = 'com.example.implementations.ImplementationsApplication'
