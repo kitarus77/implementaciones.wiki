@@ -46,13 +46,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 }
 ```
 
-**AntMatchers:** La directiva antMatchers("/private/**").hasRole("ADMIN") restringe el acceso a cualquier endpoint bajo el contexto /private/** para que solo los usuarios con el rol ADMIN puedan acceder a ellos.
+* **AntMatchers:** La directiva antMatchers("/private/**").hasRole("ADMIN") restringe el acceso a cualquier endpoint bajo el contexto /private/** para que solo los usuarios con el rol ADMIN puedan acceder a ellos.
 
-**permitAll():** La directiva antMatchers("/public/**").permitAll() permite que cualquier usuario (autenticado o no) pueda acceder a los endpoints bajo /public/**.
+* **permitAll():** La directiva antMatchers("/public/**").permitAll() permite que cualquier usuario (autenticado o no) pueda acceder a los endpoints bajo /public/**.
 
-**Autenticación en memoria:** En el método configure(AuthenticationManagerBuilder auth), se configuran usuarios en memoria para PRUEBAS. El usuario admin tiene el rol ADMIN, mientras que el usuario user tiene el rol USER. En producción hay que usar otros métodos de gestión de usuarios.
+* **Autenticación en memoria:** En el método configure(AuthenticationManagerBuilder auth), se configuran usuarios en memoria para PRUEBAS. El usuario admin tiene el rol ADMIN, mientras que el usuario user tiene el rol USER. En producción hay que usar otros métodos de gestión de usuarios.
 
-**Formulario de inicio de sesión y autenticación básica:** La configuración de formLogin() y httpBasic() habilita el inicio de sesión en un formulario o autenticación básica HTTP.
+* **Formulario de inicio de sesión y autenticación básica:** La configuración de formLogin() y httpBasic() habilita el inicio de sesión en un formulario o autenticación básica HTTP.
 
 ### Cómo funciona esto con Swagger UI:
 * Los endpoints públicos (por ejemplo, /public/**) pueden ser accedidos desde Swagger UI sin necesidad de autenticación.
