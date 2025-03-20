@@ -74,6 +74,7 @@ springdoc:
   swagger-ui:
     path: /mi-api.html
 ```
+Esto hará que la OpenAPI-UI esté disponible en [http://localhost:8080/mi-api/index.html](http://localhost:8080/mi-api/index.html)
 
 ### Configurar múltiples versiones de la API
 Si tienes múltiples versiones de tu API, puedes configurar springdoc-openapi para manejar esto. Por ejemplo:
