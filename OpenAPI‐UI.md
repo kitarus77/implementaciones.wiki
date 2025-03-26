@@ -21,6 +21,24 @@ dependencies {
 }
 ```
 
+### Añadir clase config
+```java
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@OpenAPIDefinition(
+        info = @Info(
+                title = "patrones",
+                version = "1.0.0",
+                description = "Ejemplos de patrones de diseño."
+        )
+)
+public class OpenApiConfig {
+}
+```
+
 ### URL para acceder a Swagger UI:
 Por defecto, springdoc-openapi hace que tu documentación esté disponible en la siguiente URL, dependiendo del puerto donde levantas la api:
 [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
