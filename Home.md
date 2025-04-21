@@ -5,3 +5,4 @@
 | OpenAPI-UI | Documentar y probar APIs de forma interactiva| [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90UI) |
 | OpenAPI-Generator | Genera automáticamente código a partir de un archivo de especificación OpenAPI | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/OpenAPI%E2%80%90Generator)|
 | H2-DB | Base de datos en memoria para desarrollo rápido | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/DB-%E2%80%90-H2) |
+|AOP|Uso de AOP para automatización de logs|[Guía de uso](https://github.com/kitarus77/implementaciones/wiki/AOP-%E2%80%90-Automatizaci%C3%B3n-de-logs)|
