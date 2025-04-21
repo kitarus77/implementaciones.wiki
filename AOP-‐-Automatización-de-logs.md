@@ -9,15 +9,15 @@ En lugar de llamar manualmente a ciertos servicios dentro de cada uno de los mé
 ## Paso 1: Dependencias (build.gradle)
 Asegúrate de tener incluida la dependencia de AOP:
 
-´´´gradle
+```gradle
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-aop'
     implementation 'org.springframework.boot:spring-boot-starter'
 }
-´´´
+```
 
 ## Paso 2: Crear la anotación personalizada @AutoLog
-´´´java
+```java
 package com.ejemplo.aop;
 
 import java.lang.annotation.*;
@@ -27,10 +27,10 @@ import java.lang.annotation.*;
 @Documented
 public @interface AutoLog {
 }
-´´´
+```
 
 ## Paso 3: Crear el Aspecto
-´´´java
+```java
 package com.ejemplo.aop;
 
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -62,10 +62,10 @@ public class AutoLogAspect {
         }
     }
 }
-´´´
+```
 
 ## Paso 4: Usar la anotación en un servicio
-´´´java
+```java
 package com.ejemplo.servicio;
 
 import com.ejemplo.aop.AutoLog;
@@ -84,4 +84,4 @@ public class MiServicio {
         throw new RuntimeException("Error forzado");
     }
 }
-´´´
+```
