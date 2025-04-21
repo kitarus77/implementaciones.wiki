@@ -6,9 +6,6 @@ AOP (Programación Orientada a Aspectos) es un paradigma de programación que te
 
 En lugar de llamar manualmente a ciertos servicios dentro de cada uno de los métodos donde se quiere hacer algo, se puede usar AOP para interceptar esos métodos y ejecutar esas operaciones automáticamente.
 
-´´´java
-
-´´´
 ## Paso 1: Dependencias (build.gradle)
 Asegúrate de tener incluida la dependencia de AOP:
 
