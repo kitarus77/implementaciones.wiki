@@ -61,7 +61,7 @@ List<User> toEntityList(List<UserDto> dtos);
 
 ### @AfterMapping
 Ejecuta lógica después del mapeo. Casos prácticos para utilizarlo:
-1. **Formateo **de campos
+1. **Formateo** de campos
 Por ejemplo, juntar nombre y apellido o formatear una fecha.
 ```java
 @AfterMapping
@@ -70,7 +70,7 @@ default void formatFullName(User user, @MappingTarget UserDto dto) {
 }
 ```
 
-2. Mapeo **condicional **o con fallback
+2. Mapeo **condicional** o con fallback
 Si MapStruct no puede mapear automáticamente un valor y tú quieres una lógica por defecto.
 ```java
 @AfterMapping
@@ -94,7 +94,7 @@ default void enrichWithRoleName(User user, @MappingTarget UserDto dto) {
 }
 ```
 
-4. **Validaciones **post-mapeo
+4. **Validaciones** post-mapeo
 Validar que lo que se ha generado en el DTO cumple ciertas reglas.
 ```java
 @AfterMapping
