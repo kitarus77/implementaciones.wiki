@@ -23,7 +23,6 @@ import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring") // importante para que Spring lo detecte como bean
 public interface UserMapper {
-
     UserDto toDto(User user);
     User toEntity(UserDto userDto);
 }
@@ -34,7 +33,6 @@ public interface UserMapper {
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
     private final UserMapper userMapper;
 
     public UserDto getUserDto(User user) {
@@ -63,7 +61,7 @@ List<User> toEntityList(List<UserDto> dtos);
 
 ### @AfterMapping
 Ejecuta lógica después del mapeo. Casos prácticos para utilizarlo:
-1. Formateo de campos
+1. **Formateo **de campos
 Por ejemplo, juntar nombre y apellido o formatear una fecha.
 ```java
 @AfterMapping
@@ -71,7 +69,8 @@ default void formatFullName(User user, @MappingTarget UserDto dto) {
     dto.setName(user.getFullName().toUpperCase());
 }
 ```
-2. Mapeo condicional o con fallback
+
+2. Mapeo **condicional **o con fallback
 Si MapStruct no puede mapear automáticamente un valor y tú quieres una lógica por defecto.
 ```java
 @AfterMapping
@@ -81,7 +80,8 @@ default void handleMissingEmail(User user, @MappingTarget UserDto dto) {
     }
 }
 ```
-3. Llamar a servicios para enriquecer el DTO
+
+3. **Llamar a servicios** para enriquecer el DTO
 Por ejemplo, convertir un ID en un nombre a través de una base de datos o servicio externo. (⚠️ solo si no rompe tu principio de separación de capas).
 _Pero si usas Spring, esto requiere que implementes el mapper como abstract class para que te permita inyectar beans._
 ```java
@@ -93,7 +93,8 @@ default void enrichWithRoleName(User user, @MappingTarget UserDto dto) {
     dto.setRoleName(userRoleService.getRoleNameById(user.getRoleId()));
 }
 ```
-4. Validaciones post-mapeo
+
+4. **Validaciones **post-mapeo
 Validar que lo que se ha generado en el DTO cumple ciertas reglas.
 ```java
 @AfterMapping
@@ -103,7 +104,8 @@ default void validateDto(@MappingTarget UserDto dto) {
     }
 }
 ```
-5. Mapear campos calculados o derivados
+
+5. Mapear campos **calculados o derivados**
 Por ejemplo, calcular edad a partir de fecha de nacimiento.
 ```java
 @AfterMapping
