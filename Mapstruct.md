@@ -62,7 +62,7 @@ List<User> toEntityList(List<UserDto> dtos);
 ### Objetos anidados
 Ejemplo de un User que tiene un Address, usaremos la propiedad "uses" para indicarle el mapper de ese objeto anidado.
 ```java
-// AddressMapper es un Mapper simple que debemos crear como se explica más arriba.
+// AddressMapper es un Mapper simple que debemos crear. Se pueden añadir varios separados por ",".
 @Mapper(componentModel = "spring", uses = { AddressMapper.class })
 public interface UserMapper {
 
