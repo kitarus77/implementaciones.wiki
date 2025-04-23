@@ -59,6 +59,14 @@ List<UserDto> toDtoList(List<User> users);
 List<User> toEntityList(List<UserDto> dtos);
 ```
 
+### Ignorar ciertos campos
+```java
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    TraceEntity toEntity(Trace trace);
+```
+
 ### Objetos anidados
 Ejemplo de un User que tiene un Address, usaremos la propiedad "uses" para indicarle el mapper de ese objeto anidado.
 ```java
