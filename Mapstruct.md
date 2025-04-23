@@ -1,5 +1,5 @@
 # ¿Qué es Mapstruct?
-MapStruct es una librería de Java que te permite generar automáticamente el código necesario para convertir (o mapear) objetos entre distintas clases —por ejemplo, de una entidad del dominio a un DTO y viceversa.
+MapStruct es una librería de Java que te permite generar automáticamente el código necesario para convertir (o mapear) objetos entre distintas clases, por ejemplo, de una entidad del dominio a un DTO y viceversa.
 
 # ¿Cómo implementarlo?
 ## Añadir las dependencias necesarias
