@@ -41,3 +41,29 @@
 
 `Nota: Si vas a publicar en producción y pides scopes sensibles, Google puede requerir verificación de la app (proceso externo).`
 
+## 1.4. Crear Credentials → OAuth 2.0 Client ID
+
+1. Ve a APIs & Services → Credentials.
+
+2. Click Create Credentials → OAuth client ID.
+
+3. Tipo de aplicación: selecciona Web application.
+
+4. Ponle un nombre.
+
+Authorized redirect URIs — añadir exactamente la URL donde Spring recibirá el callback. Para desarrollo local añade:
+
+`http://localhost:8080/login/oauth2/code/google`
+
+
+(Si tu frontend usa otro host/puerto o estás detrás de un proxy, añade su redirect correspondiente. La coincidencia debe ser exacta.)
+
+Opcionalmente, si el cliente va a hacer llamadas desde el navegador (PKCE/SPA), añade en Authorized JavaScript origins:
+
+`http://localhost:3000`
+
+(o el dominio de tu frontend)
+
+5. Click Create.
+6. Guardarse el Client ID y el secret (puedes descargar el JSON con las credenciales).
+
