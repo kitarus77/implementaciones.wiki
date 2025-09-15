@@ -7,3 +7,4 @@
 | H2-DB | Base de datos en memoria para desarrollo rápido | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/DB-%E2%80%90-H2) |
 | AOP - AutoLogs y AutoTrace |Uso de AOP para automatización de logs y trazas|[Guía de uso](https://github.com/kitarus77/implementaciones/wiki/AOP-%E2%80%90-Automatizaci%C3%B3n-de-logs)|
 | MapStruct | Librería para mapear objetos automáticamente |[Guía de uso](https://github.com/kitarus77/implementaciones/wiki/Mapstruct)|
+| SSO - Google | Implementación de Single Sign On de Google en Springboot | [Guía de uso](url) |
