@@ -3,11 +3,21 @@ H2 es una base de datos relacional escrita en Java que se utiliza principalmente
 
 ## Implementación
 ### Insertar dependencias necesarias
-Añadir al build.gradle la siguiente dependencia:
+Añadir la siguiente dependencia:
 ```gradle
 dependencies {
     runtimeOnly 'com.h2database:h2:2.1.214'
 }
+```
+
+```xml
+<dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <version>2.1.214</version>
+    <scope>runtime</scope>
+</dependency>
+
 ```
 
 ### Configuración de properties
