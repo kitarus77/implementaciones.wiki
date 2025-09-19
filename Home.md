@@ -3,6 +3,8 @@
 | Denominación | Descripción |
 | -------------| ------------|
 | [Conceptos básicos](https://github.com/kitarus77/implementaciones/wiki/Spring-%E2%80%90-Security) | Capa de Spring encargada de la seguridad de la aplicación |
+| [Session](https://github.com/kitarus77/implementaciones/wiki/Session) | Persistencia de la info de seguridad |
+| [JSON Web Token JWT](https://github.com/kitarus77/implementaciones/wiki/Json-Web-Token-(JWT)) | Persistencia de la info de seguridad |
 | [Autenticación federada](https://github.com/kitarus77/implementaciones/wiki/Autenticaci%C3%B3n-federada) | Delegar la autenticación en terceros (Google, Azure, GitHub...)  |
 | [SSO - Google](https://github.com/kitarus77/implementaciones/wiki/SSO-%E2%80%90-Google-Springboot) | Implementación de Single Sign On de Google en Springboot |
 
