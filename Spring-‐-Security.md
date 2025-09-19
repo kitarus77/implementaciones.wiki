@@ -39,3 +39,23 @@
     * JwtAuthenticationProvider (validar un JWT).
     * OAuth2LoginAuthenticationProvider (cuando el login viene de Google, GitHub, etc.).
 
+## Filter Chain (Cadena de Filtros)
+
+* Spring Security está montado sobre filtros de Servlet.
+* Cada filtro intercepta la petición y decide:
+
+    * ¿Está autenticado?
+    * ¿Tiene permisos?
+    * ¿Dejo pasar o redirijo al login?
+
+* Ejemplos:
+
+    * UsernamePasswordAuthenticationFilter
+    * OAuth2LoginAuthenticationFilter
+    * BearerTokenAuthenticationFilter
+
+## GrantedAuthority / Roles
+
+* Son permisos asociados al usuario (ROLE_ADMIN, ROLE_USER).
+* Spring Security los usa en anotaciones como @PreAuthorize("hasRole('ADMIN')").
+
