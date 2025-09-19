@@ -35,7 +35,7 @@ Cuando hablamos de autenticación federada, entramos en el terreno de OAuth2 y O
 # ¿Cómo lo hace Spring Security?
 Spring Security tiene soporte **out of the box** para autenticación federada con spring-security-oauth2-client.
 
-1. Configuras el IdP en application.yml o application.properties:
+## 1. Configurar el IdP en application.yml o application.properties
 ```xml
 spring:
   security:
@@ -51,18 +51,19 @@ spring:
             issuer-uri: https://accounts.google.com
 
 ```
-2. Spring monta automáticamente los filtros:
+## 2. Spring monta automáticamente los filtros
 
 * OAuth2AuthorizationRequestRedirectFilter → redirige al login de Google.
 * OAuth2LoginAuthenticationFilter → recibe el código de autorización y lo intercambia por tokens.
 
-3. El resultado:
+## 3. El resultado
 
 El usuario se autentica en Google.
 
 * Google devuelve un **ID Token**.
 * Spring Security crea un **OAuth2AuthenticationToken **con la info del usuario y lo guarda en el **SecurityContext**.
 * Tu app ya puede hacer:
+
 ```java
 @GetMapping("/user")
 public String user(@AuthenticationPrincipal OidcUser user) {
