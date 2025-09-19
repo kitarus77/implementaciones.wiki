@@ -95,13 +95,13 @@ Ejemplo:
 * El access token no se puede invalidar al instante (es stateless), pero al ser de vida corta deja de ser válido enseguida.
 
 ## 🔝 Buenas prácticas
-✅ Access token corto → 5-15 min de vida.
-✅ Refresh token largo → 1-30 días.
-✅ Guardar access token en memoria (no en localStorage si puedes evitarlo, mejor en un state de app).
-✅ Guardar refresh token en cookie HttpOnly + Secure (para evitar robo por JS).
-✅ Rotación de refresh tokens → cada vez que refrescas, emites uno nuevo y revocas el anterior.
-✅ Revocación en servidor → mantener refresh tokens en BBDD y marcarlos como revocados en logout o si hay compromiso.
-✅ Firma segura → usar RSA/ECDSA (clave privada para firmar, pública para validar) o al menos HS256 con un secreto fuerte.
+✅ Access token corto → 5-15 min de vida.<br>
+✅ Refresh token largo → 1-30 días.<br>
+✅ Guardar access token en memoria (no en localStorage si puedes evitarlo, mejor en un state de app).<br>
+✅ Guardar refresh token en cookie HttpOnly + Secure (para evitar robo por JS).<br>
+✅ Rotación de refresh tokens → cada vez que refrescas, emites uno nuevo y revocas el anterior.<br>
+✅ Revocación en servidor → mantener refresh tokens en BBDD y marcarlos como revocados en logout o si hay compromiso.<br>
+✅ Firma segura → usar RSA/ECDSA (clave privada para firmar, pública para validar) o al menos HS256 con un secreto fuerte.<br>
 
 ## ♻️ Resumen del ciclo
 
