@@ -67,3 +67,79 @@ Opcionalmente, si el cliente va a hacer llamadas desde el navegador (PKCE/SPA), 
 5. Click Create.
 6. Guardarse el Client ID y el secret (puedes descargar el JSON con las credenciales).
 
+# 2. Spring Security
+## 2.1. Dependencias
+```xml
+<!-- Web y seguridad -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+
+    <!-- JSON Web Token (JWT) -->
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>0.11.5</version>
+    </dependency>
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>0.11.5</version>
+        <scope>runtime</scope>
+    </dependency>
+    <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>0.11.5</version>
+        <scope>runtime</scope>
+    </dependency>
+
+    <!-- Validación de tokens de Google -->
+    <dependency>
+        <groupId>com.google.api-client</groupId>
+        <artifactId>google-api-client</artifactId>
+        <version>2.6.0</version>
+    </dependency>
+```
+
+## 2.2. Configuración de seguridad
+Aquí definimos qué endpoints son públicos y cuáles necesitan estar autenticados.
+También le decimos a Spring que vamos a usar un filtro personalizado (`JwtAuthFilter`) para revisar si hay un JWT válido en cada request.
+
+```java
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    private final JwtAuthFilter jwtAuthFilter;
+
+    // Inyectamos nuestro filtro de JWT
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        return http
+                // Deshabilitamos CSRF porque trabajamos con APIs (no con formularios web)
+                .csrf(AbstractHttpConfigurer::disable)
+                // No guardamos sesión en el servidor, cada request debe traer su token
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        // Este endpoint es público, no requiere JWT
+                        .requestMatchers("/auth/google").permitAll()
+                        // Todo lo demás requiere autenticación con JWT
+                        .anyRequest().authenticated()
+                )
+                // Antes de procesar los requests, pasamos por nuestro filtro
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+}
+
+```
