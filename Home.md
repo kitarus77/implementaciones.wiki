@@ -8,6 +8,8 @@
 | [Autenticación federada](https://github.com/kitarus77/implementaciones/wiki/Autenticaci%C3%B3n-federada) | Delegar la autenticación en terceros (Google, Azure, GitHub...)  |
 | [SSO - Google](https://github.com/kitarus77/implementaciones/wiki/SSO-%E2%80%90-Google-Springboot) | Implementación de Single Sign On de Google en Springboot |
 
+<br>
+
 ## 🛠️ Tools
 | Denominación | Descripción |
 | -------------| ------------|
