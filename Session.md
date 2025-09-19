@@ -48,7 +48,7 @@ Se mantiene sesión en el servidor. El usuario inicia sesión una vez y navega a
 Normalmente se usa STATELESS → cada request lleva un JWT o token en vez de depender de sesiones de servidor.
 
 # Flujo
-1. Inicio de sesión
+## 1. Inicio de sesión
 
 * El usuario mete usuario/contraseña en un formulario (o lo que tengas configurado).
 * Spring Security valida las credenciales.
@@ -60,7 +60,7 @@ Normalmente se usa STATELESS → cada request lleva un JWT o token en vez de dep
 
 Ese Authentication se guarda en el SecurityContext.
 
-2. Asociación con la sesión
+## 2. Asociación con la sesión
 
 * Spring crea o usa una HttpSession (dependiendo de tu configuración).
 * Guarda el SecurityContext dentro de esa sesión.
@@ -69,7 +69,7 @@ Ese Authentication se guarda en el SecurityContext.
     * El valor de esa cookie es solo un ID (por ej: F8A3C9D0E12AB34XYZ...).
     * No contiene los datos del usuario en sí.
 
-3. Peticiones posteriores
+## 3. Peticiones posteriores
 
 * El navegador, en cada request al mismo dominio, envía automáticamente la cookie JSESSIONID.
 * El servidor ve ese ID, busca la HttpSession asociada en su memoria y recupera el SecurityContext.
