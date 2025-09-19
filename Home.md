@@ -1,8 +1,9 @@
 # Implementaciones
-## Security
+## Spring Security
 | Denominación | Descripción | Guía de uso |
 | -------------| ------------| ----------- |
-| Spring security | Capa de Spring encargada de la seguridad de la aplicación | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/Spring-%E2%80%90-Security) |
+| Conceptos básicos | Capa de Spring encargada de la seguridad de la aplicación | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/Spring-%E2%80%90-Security) |
+| Autenticación federada | Delegar la autenticación en terceros (Google, Azure, GitHub...)  | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/Autenticaci%C3%B3n-federada) |
 | SSO - Google | Implementación de Single Sign On de Google en Springboot | [Guía de uso](https://github.com/kitarus77/implementaciones/wiki/SSO-%E2%80%90-Google-Springboot) |
 
 ## Tools
