@@ -1,7 +1,4 @@
-Cuando hablamos de autenticación federada, entramos en el terreno de OAuth2 y OpenID Connect (OIDC).
-
-Aquí la idea es:
-Tu aplicación **no valida la contraseña directamente**, sino que confía en un **Proveedor de Identidad (IdP)** como Google, Azure AD, GitHub, Okta, etc.
+Cuando hablamos de autenticación federada, entramos en el terreno de OAuth2 y OpenID Connect (OIDC). Tu aplicación **no valida la contraseña directamente**, sino que confía en un **Proveedor de Identidad (IdP)** como Google, Azure AD, GitHub, Okta, etc.
 
 # Conceptos clave
 ## OAuth2
