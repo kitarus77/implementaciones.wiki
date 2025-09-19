@@ -110,3 +110,5 @@ Ejemplo:
 3. Access expira → usar refresh para obtener uno nuevo.
 4. Refresh expira → volver a loguearse.
 5. Logout → invalidar refresh.
+
+## [Implementación de JWT y Spring Security](https://github.com/kitarus77/implementaciones/wiki/JWT-%E2%80%90-Spring-Security)
