@@ -111,4 +111,4 @@ Ejemplo:
 4. Refresh expira → volver a loguearse.
 5. Logout → invalidar refresh.
 
-## [Ir a la implementación de JWT y Spring Security](https://github.com/kitarus77/implementaciones/wiki/JWT-%E2%80%90-Spring-Security)
+## [ ➡️ Ir a la implementación de JWT y Spring Security](https://github.com/kitarus77/implementaciones/wiki/JWT-%E2%80%90-Spring-Security)
