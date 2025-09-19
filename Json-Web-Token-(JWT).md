@@ -32,13 +32,13 @@ Ejemplo:
 | Seguridad | Muy segura (datos no viajan en cada request, solo el ID) | Depende de la protección del token; si alguien lo roba, puede usarlo hasta que expire|
 | Revocación | Fácil (invalidar la sesión en el servidor) | Más difícil (hay que usar listas negras o acortar el exp) |
 
-⚠️`No confíes en el JWT sin validarlo siempre en el backend`⚠️
+⚠️`No confíes en el JWT sin validarlo siempre en el backend`
 
-⚠️`No expongas la clave secreta en el frontend nunca.`⚠️
+⚠️`No expongas la clave secreta en el frontend nunca.`
 
-⚠️`Ponle un tiempo de vida corto (exp) para minimizar riesgos si alguien roba el token.`⚠️
+⚠️`Ponle un tiempo de vida corto (exp) para minimizar riesgos si alguien roba el token.`
 
-⚠️`Si necesitas revocar accesos antes de que caduque el token, tendrás que llevar un control extra (listas negras, refresh tokens, etc.).`⚠️
+⚠️`Si necesitas revocar accesos antes de que caduque el token, tendrás que llevar un control extra (listas negras, refresh tokens, etc.).`
 
 # Flujo 
 ## 1. Login inicial
