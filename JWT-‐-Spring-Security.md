@@ -16,14 +16,14 @@
     <dependency>
         <groupId>io.jsonwebtoken</groupId>
         <artifactId>jjwt-api</artifactId>
-        <version>0.12.0</version>
+        <version>0.13.0</version>
     </dependency>
 
     <!-- JJWT Implementation -->
     <dependency>
         <groupId>io.jsonwebtoken</groupId>
         <artifactId>jjwt-impl</artifactId>
-        <version>0.12.0</version>
+        <version>0.13.0</version>
         <scope>runtime</scope>
     </dependency>
 
@@ -31,7 +31,7 @@
     <dependency>
         <groupId>io.jsonwebtoken</groupId>
         <artifactId>jjwt-jackson</artifactId>
-        <version>0.12.0</version>
+        <version>0.13.0</version>
         <scope>runtime</scope>
     </dependency>
 ```
@@ -75,38 +75,43 @@ Esta es la clase de utilería donde añadiremos todo lo que sea referente al pro
 
 ```java
 @Component
-public class JwtUtil {
+public class JwtUtils {
 
-    private final String secret = "clave_muy_segura_que_deberia_estar_en_env";
-    private final long accessTokenValidity = 15 * 60 * 1000; // 15 min
-    private final long refreshTokenValidity = 7 * 24 * 60 * 60 * 1000; // 7 días
+    private final String secret = "mySecretKey";
+    private final int VALID_ACCESS_TOKEN_MINUTES = 15;
+    private final int VALID_REFRESH_TOKEN_DAYS = 1;
 
-    public String generateAccessToken(String username, List<String> roles) {
+    private final long accessTokenExpirationMs = VALID_ACCESS_TOKEN_MINUTES * 60 * 1000;
+    private final long refreshTokenExpirationMs = VALID_REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000;
+
+    public String generateAccessToken(String username, String role) {
         return Jwts.builder()
-            .setSubject(username)
-            .claim("roles", roles)
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + accessTokenValidity))
-            .signWith(Keys.hmacShaKeyFor(secret.getBytes()), SignatureAlgorithm.HS256)
-            .compact();
+                .subject(username)
+                .claim("role", role)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + accessTokenExpirationMs))
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes()), Jwts.SIG.HS256)
+                .compact();
     }
 
     public String generateRefreshToken(String username) {
         return Jwts.builder()
-            .setSubject(username)
-            .setIssuedAt(new Date())
-            .setExpiration(new Date(System.currentTimeMillis() + refreshTokenValidity))
-            .signWith(Keys.hmacShaKeyFor(secret.getBytes()), SignatureAlgorithm.HS256)
-            .compact();
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + refreshTokenExpirationMs))
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes()), Jwts.SIG.HS256)
+                .compact();
     }
 
-    public Claims validateToken(String token) {
-        return Jwts.parserBuilder()
-            .setSigningKey(secret.getBytes())
-            .build()
-            .parseClaimsJws(token)
-            .getBody();
+    public String validateToken(String token) {
+        return Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(secret.getBytes()))
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
+
 }
 ```
 
