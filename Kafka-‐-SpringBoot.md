@@ -5,7 +5,7 @@
 
 ## Componentes principales
 
-1. **Producer **(Productor):
+1. **Producer ** (Productor):
 Envía mensajes a Kafka. Por ejemplo, un servicio que genera logs o eventos de usuario.
 
 2. **Broker**:
