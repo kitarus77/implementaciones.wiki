@@ -5,22 +5,22 @@
 
 ## Componentes principales
 
-1. **Producer ** (Productor):
+1. **Producer** (Productor):
 Envía mensajes a Kafka. Por ejemplo, un servicio que genera logs o eventos de usuario.
 
-2. **Broker**:
+2. **Broker** :
 Servidor de Kafka que almacena y gestiona los mensajes. Normalmente se ejecutan varios brokers para formar un cluster y garantizar alta disponibilidad.
 
-3. **Topic **(Tema):
+3. **Topic** (Tema):
 Categoría o canal al que se envían los mensajes. Por ejemplo, un topic puede llamarse ordenes y contener todos los eventos relacionados con órdenes de compra.
 
-4. **Partition **(Partición):
+4. **Partition** (Partición):
 Cada topic se divide en particiones para paralelizar la lectura/escritura y garantizar escalabilidad.
 
-5. **Consumer **(Consumidor):
+5. **Consumer** (Consumidor):
 Lee los mensajes de Kafka. Pueden leer desde el principio del topic o desde donde lo dejaron.
 
-6. **ZooKeeper **(opcional en versiones modernas):
+6. **ZooKeeper** (opcional en versiones modernas):
 Se usaba para coordinar el cluster, pero Kafka ahora puede funcionar sin ZooKeeper en versiones recientes.
 
 ## Características clave
