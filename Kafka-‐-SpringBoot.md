@@ -117,11 +117,11 @@ Esta clase será la encargada de producir los eventos y enviarselos a Kafka.
 @RequiredArgsConstructor
 public class PlayerEventPublisher {
 
-    private final KafkaTemplate<String, PlayerAppliedEvent> kafkaTemplate; // El primer item es la calve (String) y la segunda el evento
+    private final KafkaTemplate<String, PlayerAppliedEvent> kafkaTemplate; // El primer item es la clave (String) y la segunda el evento
 
-    public void publishPlayerAppliedEvent(String playerId, String teamId) {
-        // Usamos playerId como key ya que garantiza que todos los eventos de ese jugador caigan en la misma partición y conserven el orden.
+    public void publishPlayerAppliedEvent(String playerId, String teamId) {        
         PlayerAppliedEvent event = new PlayerAppliedEvent(playerId, teamId, LocalDateTime.now());
+        // Usamos playerId como key ya que garantiza que todos los eventos de ese jugador caigan en la misma partición y conserven el orden.
         kafkaTemplate.send("player.applications", playerId, event);
     }
 }
