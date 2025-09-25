@@ -1,26 +1,26 @@
 <img width="350" height="161" alt="image" src="https://github.com/user-attachments/assets/ac71dbaf-8d41-4263-a4d4-276702860fa9" />
 
 # ¿Qué es Kafka?
-Apache Kafka es una plataforma de streaming distribuida diseñada para manejar grandes volúmenes de datos en tiempo real. En términos simples, es un sistema que permite enviar, recibir y procesar flujos de datos de manera confiable y escalable. Se utiliza mucho en arquitecturas de microservicios y sistemas de procesamiento de eventos.
+**Apache Kafka** es una plataforma de streaming distribuida diseñada para manejar grandes volúmenes de datos en tiempo real. En términos simples, es un sistema que permite **enviar, recibir y procesar flujos de datos** de manera confiable y escalable. Se utiliza mucho en arquitecturas de microservicios y sistemas de procesamiento de eventos.
 
 ## Componentes principales
 
-1. Producer (Productor):
+1. **Producer **(Productor):
 Envía mensajes a Kafka. Por ejemplo, un servicio que genera logs o eventos de usuario.
 
-2. Broker:
+2. **Broker**:
 Servidor de Kafka que almacena y gestiona los mensajes. Normalmente se ejecutan varios brokers para formar un cluster y garantizar alta disponibilidad.
 
-3. Topic (Tema):
+3. **Topic **(Tema):
 Categoría o canal al que se envían los mensajes. Por ejemplo, un topic puede llamarse ordenes y contener todos los eventos relacionados con órdenes de compra.
 
-4. Partition (Partición):
+4. **Partition **(Partición):
 Cada topic se divide en particiones para paralelizar la lectura/escritura y garantizar escalabilidad.
 
-5. Consumer (Consumidor):
+5. **Consumer **(Consumidor):
 Lee los mensajes de Kafka. Pueden leer desde el principio del topic o desde donde lo dejaron.
 
-6. ZooKeeper (opcional en versiones modernas):
+6. **ZooKeeper **(opcional en versiones modernas):
 Se usaba para coordinar el cluster, pero Kafka ahora puede funcionar sin ZooKeeper en versiones recientes.
 
 ## Características clave
@@ -56,10 +56,10 @@ services:
     ports:
       - "9092:9092"
     environment:
-      KAFKA_BROKER_ID: 1
+      KAFKA_BROKER_ID: 1 # En LOCAL solo 1, para PRO 3 o más
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1 # cada mensaje en cuantos sitios se guarda, LOCAL -> 1, PRO -> 3
 
 ```
 Lo levantamos con el siguiente comando (estando en el directorio donde se aloja el archivo que creamos antes):
@@ -87,13 +87,11 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
-      group-id: my-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: players-service
+      auto-offset-reset: earliest # cuando un consumidor entra por primera vez, earliest -> empieza desde el primer mensaje, latest -> desde nuevos mensajes, none -> falla si no hay offset
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 ```
 
@@ -103,30 +101,34 @@ spring:
 * `serializers/deserializers`: cómo convertir objetos Java a bytes y viceversa. Aquí empezamos con String.
 
 ## 4. Crear un productor
+Primero tendremos los eventos de dominio, es ideal para event-driven para tenerlos estandarizados.
+```java
+// Usamos record en Java 21 para inmutabilidad y menos boilerplate.
+public record PlayerAppliedEvent(
+        String playerId,
+        String teamId,
+        LocalDateTime appliedAt
+) {}
+```
+
 Esta clase será la encargada de producir los eventos y enviarselos a Kafka.
 ```java
 @Service
 @RequiredArgsConstructor
 public class PlayerEventPublisher {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaTemplate<String, PlayerAppliedEvent> kafkaTemplate; // El primer item es la calve (String) y la segunda el evento
 
     public void publishPlayerAppliedEvent(String playerId, String teamId) {
-        String event = """
-                {
-                    "eventType": "PlayerApplied",
-                    "playerId": "%s",
-                    "teamId": "%s"
-                }
-                """.formatted(playerId, teamId);
-
-        kafkaTemplate.send("player-events", event);
+        // Usamos playerId como key ya que garantiza que todos los eventos de ese jugador caigan en la misma partición y conserven el orden.
+        PlayerAppliedEvent event = new PlayerAppliedEvent(playerId, teamId, LocalDateTime.now());
+        kafkaTemplate.send("player.applications", playerId, event);
     }
 }
 ```
 * `KafkaTemplate`: la clase de Spring para enviar eventos a Kafka.
 * `send(topic, key, value)`: publicamos el evento en el topic player.applications.
-* El `key` ayuda a que todos los eventos de un jugador concreto caigan en la misma partición (orden garantizado).
+* El `key` ayuda a que todos los eventos de un jugador concreto caigan en la misma partición (orden garantizado). Si se usa siempre la misma key, ejemplo `playerId` todos los mensajes de ese jugador siempre estarán en esa partición, así se asegura el orden correcto de mensajes.
 
 ## 5. Crear un consumidor
 Esta es la clase consumidora del evento en cuestión, estará escuchando el topic.
@@ -134,10 +136,10 @@ Esta es la clase consumidora del evento en cuestión, estará escuchando el topi
 @Service
 public class TeamEventConsumer {
 
-    @KafkaListener(topics = "player-events", groupId = "team-service")
-    public void consume(String message) {
-        System.out.println("Event received in TeamService: " + message);
-        // Aquí parseas JSON y aplicas lógica de dominio
+    @KafkaListener(topics = "player.applications", groupId = "team-service")
+    public void onPlayerApplied(PlayerAppliedEvent event) {
+        System.out.println("Player applied: " + event.playerId() + " → Team: " + event.teamId());
+        // Aquí procesas la solicitud (guardar en DB, emitir otro evento, etc.)
     }
 }
 ```
