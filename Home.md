@@ -18,3 +18,4 @@
 | [H2-DB](https://github.com/kitarus77/implementaciones/wiki/DB-%E2%80%90-H2) | Base de datos en memoria para desarrollo rápido |
 | [AOP - AutoLogs y AutoTrace](https://github.com/kitarus77/implementaciones/wiki/AOP-%E2%80%90-Automatizaci%C3%B3n-de-logs) |Uso de AOP para automatización de logs y trazas|
 | [MapStruct](https://github.com/kitarus77/implementaciones/wiki/Mapstruct) | Librería para mapear objetos automáticamente |
+| [Kafka](https://github.com/kitarus77/implementaciones/wiki/Kafka-%E2%80%90-SpringBoot) | Plataforma de streaming distribuida diseñada para manejar grandes volúmenes de datos en tiempo real |
