@@ -1,2 +1,176 @@
 <img width="350" height="161" alt="image" src="https://github.com/user-attachments/assets/ac71dbaf-8d41-4263-a4d4-276702860fa9" />
 
+# ¿Qué es Kafka?
+Apache Kafka es una plataforma de streaming distribuida diseñada para manejar grandes volúmenes de datos en tiempo real. En términos simples, es un sistema que permite enviar, recibir y procesar flujos de datos de manera confiable y escalable. Se utiliza mucho en arquitecturas de microservicios y sistemas de procesamiento de eventos.
+
+## Componentes principales
+
+1. Producer (Productor):
+Envía mensajes a Kafka. Por ejemplo, un servicio que genera logs o eventos de usuario.
+
+2. Broker:
+Servidor de Kafka que almacena y gestiona los mensajes. Normalmente se ejecutan varios brokers para formar un cluster y garantizar alta disponibilidad.
+
+3. Topic (Tema):
+Categoría o canal al que se envían los mensajes. Por ejemplo, un topic puede llamarse ordenes y contener todos los eventos relacionados con órdenes de compra.
+
+4. Partition (Partición):
+Cada topic se divide en particiones para paralelizar la lectura/escritura y garantizar escalabilidad.
+
+5. Consumer (Consumidor):
+Lee los mensajes de Kafka. Pueden leer desde el principio del topic o desde donde lo dejaron.
+
+6. ZooKeeper (opcional en versiones modernas):
+Se usaba para coordinar el cluster, pero Kafka ahora puede funcionar sin ZooKeeper en versiones recientes.
+
+## Características clave
+
+* **Alta tolerancia a fallos**: los datos se replican en varios brokers.
+* **Escalabilidad horizontal**: se agregan más brokers para manejar más datos.
+* **Procesamiento en tiempo real**: se pueden procesar eventos casi inmediatamente después de que se generan.
+* **Persistencia**: los mensajes se almacenan en disco durante un tiempo configurable.
+
+# Implementación (ejemplo event-driven)
+Esta implementación la vamos a enfocar en un sistema Event-Driven, para los que no conozcais que es or dejo [Aquí el enlace](https://github.com/kitarus77/arquitecturas/wiki/Event-driven) a la wiki donde os explico que es y como se utiliza.
+
+## 1. Preparar el entorno (Docker Compose)
+Vamos a centrarnos en la implementación, por tanto vamos a utilizar una imagen Docker ya preparada para utilizar kafka. Lo vamos a hacer mediante Docker Compose. Si alguien quiere instalarlo localmente también se puede hacer, incluso hay servicios en la nube también.
+
+Creamos un `docker-compose.yml` para levantar Kafka y Zookeeper (orquestador de kafka).
+```yml
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+```
+Lo levantamos con el siguiente comando (estando en el directorio donde se aloja el archivo que creamos antes):
+```sh
+docker-compose up -d
+```
+
+* **Zookeeper**: mantiene el estado del cluster Kafka.
+* **Kafka broker**: donde se guardan y distribuyen los eventos.
+* **9092**: el puerto donde se conectarán tus microservicios.
+
+## 2. Añadir dependencias
+En tu pom.xml de cada micro:
+```xml
+<dependency>
+    <groupId>org.springframework.kafka</groupId>
+    <artifactId>spring-kafka</artifactId>
+</dependency>
+```
+
+## 3. Configuración básica de Kafka en Spring
+En `application.yml` (se puede traducir a application.properties también:
+```yml
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: my-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+```
+
+* `bootstrap-servers`: dirección de Kafka (donde escucha).
+* `consumer.group-id`: identifica a tu microservicio consumidor.
+   * Varios consumidores con el mismo group-id comparten mensajes.
+* `serializers/deserializers`: cómo convertir objetos Java a bytes y viceversa. Aquí empezamos con String.
+
+## 4. Crear un productor
+Esta clase será la encargada de producir los eventos y enviarselos a Kafka.
+```java
+@Service
+@RequiredArgsConstructor
+public class PlayerEventPublisher {
+
+    private final KafkaTemplate<String, String> kafkaTemplate;
+
+    public void publishPlayerAppliedEvent(String playerId, String teamId) {
+        String event = """
+                {
+                    "eventType": "PlayerApplied",
+                    "playerId": "%s",
+                    "teamId": "%s"
+                }
+                """.formatted(playerId, teamId);
+
+        kafkaTemplate.send("player-events", event);
+    }
+}
+```
+* `KafkaTemplate`: la clase de Spring para enviar eventos a Kafka.
+* `send(topic, key, value)`: publicamos el evento en el topic player.applications.
+* El `key` ayuda a que todos los eventos de un jugador concreto caigan en la misma partición (orden garantizado).
+
+## 5. Crear un consumidor
+Esta es la clase consumidora del evento en cuestión, estará escuchando el topic.
+```java
+@Service
+public class TeamEventConsumer {
+
+    @KafkaListener(topics = "player-events", groupId = "team-service")
+    public void consume(String message) {
+        System.out.println("Event received in TeamService: " + message);
+        // Aquí parseas JSON y aplicas lógica de dominio
+    }
+}
+```
+* `@KafkaListener`: anota un método que escucha un topic.
+* Cada vez que se publique un evento en `player.applications`, este método se ejecuta.
+* `groupId`: cada microservicio debe tener su grupo único para recibir todos los eventos.
+
+## Buenas prácticas para un event-driven con Kafka
+1. Define un contrato de eventos
+   * En vez de pasar String, puedes usar clases DTO y un serializer JSON (ejemplo con Jackson).
+```java
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class PlayerAppliedEvent {
+    private String playerId;
+    private String teamId;
+}
+```
+Configura un `KafkaTemplate<String, PlayerAppliedEvent>` y un `JsonSerializer`.
+Así evitas strings sueltos y errores de formato.
+
+2. Un topic por agregado principal
+
+    * player-events
+    * team-events
+    * match-events
+
+3. Versiona los eventos
+    * Añade un campo version para evolucionar el contrato sin romper consumidores.
+
+4. Maneja la idempotencia
+    * Los eventos pueden duplicarse → usa IDs únicos o revisa si ya procesaste un evento.
+
+5. Dead Letter Queue (DLQ)
+    * Si un consumidor no puede procesar un evento → envíalo a topic-dlq.
