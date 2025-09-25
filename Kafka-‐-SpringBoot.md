@@ -33,9 +33,10 @@ Se usaba para coordinar el cluster, pero Kafka ahora puede funcionar sin ZooKeep
 # Implementación (ejemplo event-driven)
 Esta implementación estará enfocada en un sistema orientado a eventos (Event-Driven). Para quienes no estén familiarizados con este concepto, aquí tienen un [enlace a la wiki](https://github.com/kitarus77/arquitecturas/wiki/Event-driven) donde explico qué es y cómo se utiliza.
 
-## 1. Preparar el entorno (Docker Compose)
+## 1. Preparar el entorno
 Vamos a centrarnos en la implementación, por tanto vamos a utilizar una imagen Docker ya preparada para utilizar kafka. Lo vamos a hacer mediante Docker Compose. Si alguien quiere instalarlo localmente también se puede hacer, incluso hay servicios en la nube también.
 
+### 1.1. docker-compose.yml
 Creamos un `docker-compose.yml` para levantar Kafka y Zookeeper (orquestador de kafka).
 ```yml
 services:
@@ -70,6 +71,37 @@ docker-compose up -d
 * **Zookeeper**: mantiene el estado del cluster Kafka.
 * **Kafka broker**: donde se guardan y distribuyen los eventos.
 * **9092**: el puerto donde se conectarán tus microservicios.
+
+### 1.2. Crear topic con script
+Como ejemplo vamos a crear el topic player-events:
+```bash
+docker-compose exec kafka kafka-topics --create \
+  --topic player-events \
+  --bootstrap-server kafka:9092 \
+  --partitions 3 \
+  --replication-factor 1 \
+  --config cleanup.policy=delete \
+  --config retention.ms=604800000 \
+  --config max.message.bytes=1048576
+```
+
+Una vez creado podemos confirmar que lo hemos creado con el comando:
+```bash
+docker-compose exec kafka kafka-topics --list --bootstrap-server kafka:9092
+```
+
+**Configuraciones de topics más comunes**
+| Opción | Valores típicos | Descripción |
+| ------ | --------------- | ----------- |
+| `--partitions` | 3-6(depende del paralelismo que se quiera) | Permite que varios consumidores procesen eventos en paralelo. Cada key (por ejemplo, `playerId` o `teamId`) mantiene orden dentro de su partición. |
+| `--replication-factor` | 2–3 | Garantiza disponibilidad si un broker cae. Para desarrollo 1 basta, producción 2–3. |
+| `--cleanup.policy` | delete(borrado según retention) o compact(guarda última version de cada key) | La mayoría de eventos son append-only, no necesitas compactación. Solo borra mensajes antiguos según retención. |
+| `--retention.ms` | 7 días o más | Mantener eventos recientes para replays o reconstruir proyecciones. Ajusta según necesidades.|
+| `--retention.bytes` | Opcional | Limita el tamaño total del topic para no llenar disco, útil si generas muchos eventos. |
+| `--min.insync.replicas` | 1-2 | Para producción: asegura que un write solo se confirma si al menos N réplicas están activas. |
+| `--compression.type` | none, gzip o snappy | Reduce espacio y tráfico de red. Snappy es rápido, Gzip comprime más. |
+| `--max.message.bytes` | 1 MB–5 MB | Controla tamaño máximo de cada evento. Normalmente 1 MB basta para eventos JSON o Avro de tu dominio. |
+| `--unclean.leader.election.enable` | false | Evita perder datos si un broker cae y se elige un líder inconsistente. |
 
 ## 2. Añadir dependencias
 En tu pom.xml de cada micro:
