@@ -31,7 +31,7 @@ Se usaba para coordinar el cluster, pero Kafka ahora puede funcionar sin ZooKeep
 * **Persistencia**: los mensajes se almacenan en disco durante un tiempo configurable.
 
 # Implementación (ejemplo event-driven)
-Esta implementación la vamos a enfocar en un sistema Event-Driven, para los que no conozcais que es teneis [aquí un enlace](https://github.com/kitarus77/arquitecturas/wiki/Event-driven) a la wiki donde os explico que es y como se utiliza.
+Esta implementación estará enfocada en un sistema orientado a eventos (Event-Driven). Para quienes no estén familiarizados con este concepto, aquí tienen un [enlace a la wiki](https://github.com/kitarus77/arquitecturas/wiki/Event-driven) donde explico qué es y cómo se utiliza.
 
 ## 1. Preparar el entorno (Docker Compose)
 Vamos a centrarnos en la implementación, por tanto vamos a utilizar una imagen Docker ya preparada para utilizar kafka. Lo vamos a hacer mediante Docker Compose. Si alguien quiere instalarlo localmente también se puede hacer, incluso hay servicios en la nube también.
