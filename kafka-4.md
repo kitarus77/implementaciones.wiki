@@ -10,6 +10,7 @@ Primero necesitamos generar un CLUSTER_ID, esto se hace mediante el comando sigu
 ```bash
 docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid
 ```
+⚠️ Nota: Este CLUSTER_ID tendremos que copiarlo y pegarlo en nuestra VAR de entorno del compose CLUSTER_ID
 
 ```yml
 version: '3.8'
