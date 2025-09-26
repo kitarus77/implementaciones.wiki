@@ -39,6 +39,8 @@ Esta implementación estará enfocada en un sistema orientado a eventos (Event-D
 Vamos a centrarnos en la implementación, por tanto vamos a utilizar una imagen Docker ya preparada para utilizar kafka. Lo vamos a hacer mediante Docker Compose. Si alguien quiere instalarlo localmente también se puede hacer, incluso hay servicios en la nube también.
 
 ### 1.1. docker-compose.yml
+⚠️ Nota: Solo para Kafka hasta la version 3.7!!
+
 Creamos un `docker-compose.yml` para levantar Kafka y Zookeeper (orquestador de kafka).
 ```yml
 services:
