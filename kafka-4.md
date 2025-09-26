@@ -1,6 +1,8 @@
 # ¿Que pasa a partir de Kafka 4?
+Es la nueva major release del proyecto Apache Kafka que marca el fin de ZooKeeper → ahora todo va con KRaft. Introduce mejoras en seguridad, estabilidad, rendimiento y administración de metadatos. Es el baseline recomendado para proyectos nuevos.
 
 # Nueva implementación
+Para usuarios de SpringBoot la implementación no cambia, pero a la hora de montarlo sí que difiere en algunas cosas que veremos a continuación.
 
 ## Docker Compose
 ### Entorno local
@@ -149,8 +151,8 @@ spring:
 * SASL = autenticación de usuarios.
 * SASL_SSL = ambas cosas (lo más recomendado en producción).
 
-**Ejemplo compose completo:**
-Este ejemplo levanta 3 brokers con KRaft, seguridad activada con SASL_SSL (SCRAM-SHA-512), y comentarios en cada paso.
+**Ejemplo compose completo:** <br>
+Este ejemplo levanta 3 brokers con KRaft, seguridad activada con SASL_SSL (SCRAM-SHA-512), y comentarios en cada paso. <br>
 ⚠️ Nota: para desarrollo, se usan certificados y usuarios de ejemplo. En producción tendrías que generar certificados válidos con tu CA y usuarios reales.
 ```yml
 version: '3.8'
