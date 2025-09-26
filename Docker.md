@@ -10,12 +10,6 @@
 | docker inspect <container> | Ver info detallada de un contenedor |
 | docker stats | Monitor en tiempo real de contenedores |
 
-| docker compose -f docker-compose.local.yml down -v | Generar  |
-| docker compose -f docker-compose.local.yml up -d | Generar  |
-| docker logs -f kafka-local | Generar  |
-| docker system prune -a -f --volumes | Generar  |
-| docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid | Generar CLUSTER_ID kafka |
-
 ### Gestión de contenedores
 | Comando | Descripción |
 | -------------| ------------|
@@ -52,8 +46,10 @@
 | -------------| ------------|
 | docker compose up | Levantar servicios (consola bloqueante) |
 | docker compose up -d | Levantar servicios en background |
+| docker compose -f docker-compose.local.yml up -d | Levantar servicios en background desde archivo |
 | docker compose down | Parar y eliminar contenedores, redes y default volumes |
 | docker compose down -v | También elimina volúmenes declarados en compose |
+| docker compose -f docker-compose.local.yml down -v | También elimina volúmenes declarados en compose desde archivo|
 | docker compose restart | Reinicia todos los servicios |
 | docker compose stop | Para todos los servicios |
 | docker compose start | Inicia servicios parados |
@@ -61,23 +57,22 @@
 ### Información y logs
 | Comando | Descripción |
 | -------------| ------------|
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
+| docker compose ps | Ver estado de los servicios |
+| docker compose logs | Ver logs de todos los servicios |
+| docker compose logs -f <servicio> | Ver logs de un servicio en real |
+| docker compose config | Validar y ver la configuración final del compose |
 
 ### Construcción y actualización
 | Comando | Descripción |
 | -------------| ------------|
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
+| docker compose build | Construir/reconstruir servicios |
+| docker compose pull | Traer las imágenes del registro |
+| docker compose up --build | Levantar y forzar build de servicios |
 
 ### Otros útiles
 | Comando | Descripción |
 | -------------| ------------|
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
-| docker | Borrar |
+| docker compose exec <servicio> bash | Entrar a la shell de un contenedor del compose |
+| docker compose run <servicio> bash | Correr un comando ad-hoc en un servicio |
+| docker compose top | Mostrar procesos dentro de los contenedores |
+| docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid | Generar CLUSTER_ID kafka |
