@@ -6,6 +6,11 @@ Para usuarios de SpringBoot la implementación no cambia, pero a la hora de mont
 
 ## Docker Compose
 ### Entorno local
+Primero necesitamos generar un CLUSTER_ID, esto se hace mediante el comando siguiente:
+```bash
+docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid
+```
+
 ```yml
 version: '3.8'
 
