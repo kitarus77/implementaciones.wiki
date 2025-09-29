@@ -77,7 +77,7 @@ docker-compose up -d
 * **9092**: el puerto donde se conectarán tus microservicios.
 
 ### 1.2. Crear topic con script
-Como ejemplo vamos a crear el topic player-events:
+Como ejemplo vamos a crear el topic player-events, este será nuestro script de creación de topic:
 ```bash
 docker-compose exec kafka kafka-topics --create \
   --topic player-events \
@@ -88,6 +88,10 @@ docker-compose exec kafka kafka-topics --create \
   --config retention.ms=604800000 \
   --config max.message.bytes=1048576
 ```
+
+1. Lo copiamos al contenedor con: `cp ./topic-player-events.sh kafka-local:/tmp/topic-player-events.sh`
+2. Asignamos los permisos pertinentes con: `docker-compose exec kafka chmod +x /tmp/topic-player-events.sh`
+3. Ejecutamos finalmente el script desde el contenedor con: `docker-compose exec kafka /tmp/topic-player-events.sh`
 
 Una vez creado podemos confirmar que lo hemos creado con el comando:
 ```bash
