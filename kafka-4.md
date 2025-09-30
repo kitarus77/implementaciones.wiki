@@ -53,6 +53,11 @@ services:
       # ID único del clúster → debe generarse una vez y mantenerse
       # docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid
       CLUSTER_ID: "abcdefghijklmnopqrstuv"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./docker-scripts:/scripts
+volumes:
+  kafka-data:
 ```
 
 ### Entorno productivo
