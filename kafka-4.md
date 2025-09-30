@@ -54,8 +54,8 @@ services:
       # docker run --rm confluentinc/cp-kafka:8.0.0 kafka-storage random-uuid
       CLUSTER_ID: "abcdefghijklmnopqrstuv"
     volumes:
-      - kafka-data:/var/lib/kafka/data
-      - ./docker-scripts:/scripts
+      - kafka-data:/var/lib/kafka/data # Guardamos el data de kafka en el contenedor dentro de un volumen para evitar errores de permisos con el host
+      - ./docker-scripts:/scripts # Enlazamos nuestra carpeta scripts del host con el contenedor para meter scripts de creación d etopics por ejemplo
 volumes:
   kafka-data:
 ```
