@@ -1,5 +1,3 @@
-<img width="350" height="161" alt="image" src="https://github.com/user-attachments/assets/ac71dbaf-8d41-4263-a4d4-276702860fa9" />
-
 # ¿Qué es Kafka?
 **Apache Kafka** es una plataforma de streaming distribuida diseñada para manejar grandes volúmenes de datos en tiempo real. En términos simples, es un sistema que permite **enviar, recibir y procesar flujos de datos** de manera confiable y escalable. Se utiliza mucho en arquitecturas de microservicios y sistemas de procesamiento de eventos.
 
@@ -268,3 +266,5 @@ Así evitas strings sueltos y errores de formato.
 
 5. Dead Letter Queue (DLQ)
     * Si un consumidor no puede procesar un evento → envíalo a topic-dlq.
+
+Para más detalles de Kafka y entrar en un desarrollo más avanzado del mismo se puede consultar [en el siguiente enlace](https://github.com/kitarus77/implementaciones/wiki/Kafka-%E2%80%90-avanzado).
