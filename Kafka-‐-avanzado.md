@@ -35,6 +35,27 @@ public void consumirPedidos(PedidoEvento evento) {
     procesarPedido(evento);
 }
 ```
+## ¿Qué hacemos con los mensajes en el DLT?
+
+Hay varias estrategias, depende del negocio:
+
+1. Reprocesarlos manualmente
+* Tener un servicio/CLI/consumer que lea el DLT y vuelva a intentar procesarlos.
+* Útil si son fallos recuperables (ej. error temporal en un microservicio).
+
+2. Analizarlos y corregir datos
+* Muchas veces el fallo es por datos corruptos (ej. campo nulo inesperado).
+* Entonces un equipo de soporte puede inspeccionarlos, corregir y republicar al topic original.
+
+3. Guardarlos en storage
+* Puedes mover los mensajes del DLT a S3, DB o Elastic para auditoría e investigación.
+
+⚠️ Nota: El DLT no es el fin del mundo, es más bien un lugar seguro para que no se pierdan los mensajes y el sistema siga funcionando.
+
+⁉️ Curiosidad: 
+* **DLQ (Dead Letter Queue)**: es un término genérico que viene de la mensajería (RabbitMQ, JMS, etc). Es una cola especial donde terminan los mensajes que no pudieron ser procesados con éxito tras varios intentos.
+
+* **DLT (Dead Letter Topic)**: es lo mismo pero en Kafka → un topic donde Spring Kafka mueve los mensajes fallidos cuando usas @RetryableTopic o configuras DLQ manual.
 
 ⚠️ **Notas importantes:**
 
