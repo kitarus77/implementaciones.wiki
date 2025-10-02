@@ -1,10 +1,8 @@
 <img width="350" height="161" alt="image" src="https://github.com/user-attachments/assets/ac71dbaf-8d41-4263-a4d4-276702860fa9" />
 
 # Reintentos más inteligentes: backoff exponencial y límites
-Evita “retry storms” (muchos reintentos simultáneos saturando el sistema). Usar backoff exponencial y un número de intentos razonable.
-```yml
+Evita “retry storms” (muchos reintentos simultáneos saturando el sistema). Usar backoff exponencial y un número de intentos razonable. Se aplica a los consumidores, ya que los retries de los productores los maneja el cliente Kafka internamente.
 
-```
 ```java
 // Listener que usa non-blocking retries
 // @RetryableTopic crea internamente topics de retry
@@ -121,11 +119,14 @@ public void procesarPedido(PedidoEvento evento) {
 ```
 
 2. **Cache (Redis) para TTL corto**
-Buen enfoque si el almacenamiento de la tabla añade demasiada carga; funciona con TTL (evitar crecer sin control).
+Buen enfoque si el almacenamiento de la tabla añade demasiada carga; funciona con TTL (evitar crecer sin control). Cuando procesas un mensaje, guardas su id de evento en Redis con un TTL (ej. 24h). Antes de procesar, miras si esa clave ya existe, si existe significa que ya lo procesaste así que lo ignoras, 
+si no existe lo procesas y lo guardas con TTL en Redis.
 
 ¿Qué es Redis?
+Es una base de datos en memoria, rapidísima, usada mucho como caché. Guarda pares clave-valor (como un HashMap gigante compartido entre servidores).
 
 ¿Qué es TTL?
+Es el tiempo que vive un dato en cache antes de expirar automáticamente. Ejemplo: guardo una clave con TTL = 24h. Pasado ese tiempo, Redis la elimina solo.
 
 ⚠️ Nota: la tabla es más duradera y segura; Redis es más rápido pero volátil.
 
