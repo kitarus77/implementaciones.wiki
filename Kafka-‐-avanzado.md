@@ -44,8 +44,18 @@ Hay varias estrategias, depende del negocio:
 * `@RetryableTopic` crea listeners para los topics de retry y el DLT, por lo que no bloquea el listener original. 
 * Si no quieres que Spring cree topics automáticamente, puedes gestionar retry topics y DLT manualmente (más laborioso).
 
-## 🚧 Ack manual y control de commits (evitar pérdidas/duplicados por commits automáticos)
-Con enable-auto-commit=true Kafka puede confirmar offsets antes de que tu lógica termine → pérdida o duplicados. Usando ack manual controlas exactamente cuándo hacer commit del offset (p.e. solo tras procesar con éxito o después de enviar a DLT).
+## (Producer) ACK - acknowledgement
+Cuando produces (envías) un mensaje a Kafka, el producer espera una confirmación (acknowledgement) de los brokers. Ese ACK indica que el broker (o varios) ya recibieron y guardaron el mensaje en el log.
+
+* Configuración principal: acks
+   * `acks`=0 (fire and forget): El producer no espera ninguna confirmación. Es ultra rápido (latencia mínima), pero si el broker falla o el mensaje se pierde, no te enteras.
+⚠️ Nota: Se usa cuando la pérdida de algunos mensajes no importa (ejemplo: métricas, logs que no son críticos).
+
+   * `acks`=1 (default): El broker líder de la partición confirma que ha recibido el mensaje y lo ha escrito en su log. Los replicas no confirman todavía, si el líder cae después de escribir pero antes de replicar, puedes perder mensajes.
+⚠️ Nota: Equilibrio entre rendimiento y fiabilidad.
+
+   * `acks`=all o `acks`=-1: El líder espera a que todas las réplicas sincronizadas (ISR) confirmen antes de enviar el ACK al producer. Máxima durabilidad: el mensaje se considera confirmado solo si está replicado pero es más lento que acks=1, porque depende de varias confirmaciones.
+⚠️ Nota:  Se usa cuando no quieres perder mensajes bajo ningún fallo.
 
 ## (Producer) Idempotencia en el productor (evitar duplicados en Kafka)
 Cuando se reintenta enviar un mensaje, evita que el broker no almacene duplicados. Kafka tiene soporte nativo para productores idempotentes.
