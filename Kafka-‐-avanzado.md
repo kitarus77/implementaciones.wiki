@@ -22,15 +22,15 @@ public void consumirPedidos(PedidoEvento evento) {
 Hay varias estrategias, depende del negocio:
 
 1. Reprocesarlos manualmente
-* Tener un servicio/CLI/consumer que lea el DLT y vuelva a intentar procesarlos.
-* Útil si son fallos recuperables (ej. error temporal en un microservicio).
+   * Tener un servicio/CLI/consumer que lea el DLT y vuelva a intentar procesarlos.
+   * Útil si son fallos recuperables (ej. error temporal en un microservicio).
 
 2. Analizarlos y corregir datos
-* Muchas veces el fallo es por datos corruptos (ej. campo nulo inesperado).
-* Entonces un equipo de soporte puede inspeccionarlos, corregir y republicar al topic original.
+   * Muchas veces el fallo es por datos corruptos (ej. campo nulo inesperado).
+   * Entonces un equipo de soporte puede inspeccionarlos, corregir y republicar al topic original.
 
 3. Guardarlos en storage
-* Puedes mover los mensajes del DLT a S3, DB o Elastic para auditoría e investigación.
+   * Puedes mover los mensajes del DLT a S3, DB o Elastic para auditoría e investigación.
 
 ⚠️ Nota: El DLT no es el fin del mundo, es más bien un lugar seguro para que no se pierdan los mensajes y el sistema siga funcionando.
 
