@@ -1,23 +1,8 @@
-<img width="350" height="161" alt="image" src="https://github.com/user-attachments/assets/ac71dbaf-8d41-4263-a4d4-276702860fa9" />
+# Robustez mensajería ante fallos
+Para evitar problemas como pérdidas de mensajes, duplicados y demás tenemos que tener estrategias que nos permitan evitar precisamente esta serie de problemas recurrentes en este tipo de tecnologías, para ello disponemos de las opciones que podemos ver a continuación.
 
-# Reintentos más inteligentes: backoff exponencial y límites
-Evita “retry storms” (muchos reintentos simultáneos saturando el sistema). Usar backoff exponencial y un número de intentos razonable. Se aplica a los consumidores, ya que los retries de los productores los maneja el cliente Kafka internamente.
-
-```java
-// Listener que usa non-blocking retries
-// @RetryableTopic crea internamente topics de retry
-@RetryableTopic(
-  attempts = "5",                                  // intentos totales antes de ir a DLT
-  backoff = @Backoff(delay = 2000, multiplier = 2) // backoff exponencial (2s,4s,8s,...)
-)
-@KafkaListener(topics = "pedidos", groupId = "grupo-pedidos")
-public void consumirPedidos(PedidoEvento evento) {
-    procesarPedido(evento);
-}
-```
-
-# Retries no-bloqueantes y DLQ (`@RetryableTopic`)
-Evita que un mensaje que falla “atasque” el consumidor y permite reintentos controlados sin bloquear el hilo del listener; si los reintentos fallan, el mensaje va a un DLT (dead letter topic / DLQ) para inspección/retención. Spring Kafka ofrece @RetryableTopic para crear automáticamente topics de retry y DLQ. (Disponible desde Spring Kafka 2.7).
+##(Consumers) Backoff exponencial, límites y DLT - Dead Letter Topic (`@RetryableTopic`)
+Evita que un mensaje que falla “atasque” el consumidor y permite reintentos controlados sin bloquear el hilo del listener; si los reintentos fallan, el mensaje va a un DLT (dead letter topic / DLT) para inspección/retención. Spring Kafka ofrece @RetryableTopic para crear automáticamente topics de retry y DLQ. (Disponible desde Spring Kafka 2.7).
 
 ```java
 // Listener que usa non-blocking retries y DLQ automáticos
@@ -25,7 +10,7 @@ Evita que un mensaje que falla “atasque” el consumidor y permite reintentos 
 @RetryableTopic(
   attempts = "5",                                  // intentos totales antes de ir a DLT
   backoff = @Backoff(delay = 2000, multiplier = 2),// backoff exponencial (2s,4s,8s,...)
-  dltTopicSuffix = ".DLQ"                          // topic final donde van los mensajes fallidos
+  dltTopicSuffix = ".DLT"                          // topic final donde van los mensajes fallidos
 )
 @KafkaListener(topics = "pedidos", groupId = "grupo-pedidos")
 public void consumirPedidos(PedidoEvento evento) {
@@ -33,8 +18,7 @@ public void consumirPedidos(PedidoEvento evento) {
     procesarPedido(evento);
 }
 ```
-## ¿Qué hacemos con los mensajes en el DLT?
-
+### ¿Qué hacemos con los mensajes en el DLT?
 Hay varias estrategias, depende del negocio:
 
 1. Reprocesarlos manualmente
@@ -60,10 +44,10 @@ Hay varias estrategias, depende del negocio:
 * `@RetryableTopic` crea listeners para los topics de retry y el DLT, por lo que no bloquea el listener original. 
 * Si no quieres que Spring cree topics automáticamente, puedes gestionar retry topics y DLT manualmente (más laborioso).
 
-# Ack manual y control de commits (evitar pérdidas/duplicados por commits automáticos)
-Con enable-auto-commit=true Kafka puede confirmar offsets antes de que tu lógica termine → pérdida o duplicados. Usando ack manual controlas exactamente cuándo hacer commit del offset (p.e. solo tras procesar con éxito o después de enviar a DLQ).
+## 🚧 Ack manual y control de commits (evitar pérdidas/duplicados por commits automáticos)
+Con enable-auto-commit=true Kafka puede confirmar offsets antes de que tu lógica termine → pérdida o duplicados. Usando ack manual controlas exactamente cuándo hacer commit del offset (p.e. solo tras procesar con éxito o después de enviar a DLT).
 
-# Idempotencia en el productor (evitar duplicados en Kafka)
+## (Producer) Idempotencia en el productor (evitar duplicados en Kafka)
 Cuando se reintenta enviar un mensaje, evita que el broker no almacene duplicados. Kafka tiene soporte nativo para productores idempotentes.
 
 ```yml
@@ -101,7 +85,7 @@ public KafkaTemplate<String, PedidoEvento> kafkaTemplate(ProducerFactory<String,
 }
 ```
 
-# Idempotencia en el consumidor (deduplicación)
+## (Consumer) Idempotencia en el consumidor (deduplicación)
 Aunque tengamos un productor idempotente, el consumidor puede recibir el mismo mensaje dos veces (at-least-once). Hay que hacer la etapa efectiva idempotente. Dos estrategias comunes:
 
 1. **Tabla de idempotencia en la BD (simple y robusta)**
