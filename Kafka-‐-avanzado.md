@@ -108,3 +108,34 @@ Buen enfoque si el almacenamiento de la tabla añade demasiada carga; funciona c
 
 ⚠️ Nota: la tabla es más duradera y segura; Redis es más rápido pero volátil.
 
+# Atomicidad entre DB y Kafka: Transactions vs Outbox
+Se quiere conseguir que la persistencia en la base de datos y la publicación del evento en Kafka sean atómicas (si uno falla, el otro no quede inconsistente). Hay dos opciones:
+
+1. **Kafka Transactions (usar transacciones Kafka)**
+* Spring Kafka permite transacciones con `KafkaTransactionManager` y `kafkaTemplate.executeInTransaction(...)`, y también iniciar transacción en el contenedor (`set transaction-id-prefix`).
+* Permite exactly-once flows entre topics y entre consumer→produce (si configuras correctamente).
+⚠️⚠️ Nota importante: encadenar transacción DB + transacción Kafka es complejo; Spring tiene ejemplos para “chaining” pero hay que entender limitaciones (ChainedKafkaTransactionManager deprecated, usar contenedor para iniciar la transacción Kafka y @Transactional en el listener para DB).
+
+2. **Transactional Outbox (recomendado en microservicios)**
+En vez de escribir directamente a Kafka dentro de la transacción DB, escribes un registro en una tabla `outbox` dentro de la misma transacción que tu entidad de negocio; después un proceso separado (poller o CDC como Debezium) lee la outbox y publica a Kafka. Esto **garantiza atomicidad** entre la entidad y la intención de publicar.
+
+**Flujo outbox (simplificado):**
+1. START TX
+2. Insert pedido y outbox (payload del evento) en DB
+3. COMMIT TX (ahora evento seguro en DB)
+4. Publisher (daemon o Debezium) lee outbox y publica a Kafka; marca outbox como enviado
+5. Si publish falla, queda en outbox → reintentos/alertas (no hay dual-write)
+
+**Ventajas del outbox**: robusto, evita dual-write.
+**Desventajas**: mayor complejidad operativa y latencia (un poller añade delay).
+
+⚠️ Recomendación: Si tu caso requiere fuerte consistencia entre DB y eventos (p. ej. pedidos financieros), implementa Outbox; si es “eventual” y puedes tolerar reintentos/compensaciones, Kafka transactions puede ser suficiente.
+
+# Resumen
+* **DLQ + retries**: muy útil para errores irreparables; pero no sustituye el análisis humano (hay que tener procesos para revisar DLQ). 
+
+* **Idempotencia del productor** reduce duplicados, pero no sustituye idempotencia de consumidor si el efecto aplicado al sistema no es idempotente (p.ej. débito en cuenta). 
+
+* **Outbox* *añade complejidad y latencia, pero es el más robusto para garantizar atomicidad DB↔Kafka en microservicios. 
+
+* **Transactions de Kafka** son potentes pero tener DB + Kafka en la misma “transacción” es delicado y exige diseño cuidadoso (usar KafkaTransactionManager cuando sea apropiado).
