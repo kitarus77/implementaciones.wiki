@@ -1,7 +1,7 @@
 # Robustez mensajería ante fallos
 Para evitar problemas como pérdidas de mensajes, duplicados y demás tenemos que tener estrategias que nos permitan evitar precisamente esta serie de problemas recurrentes en este tipo de tecnologías, para ello disponemos de las opciones que podemos ver a continuación.
 
-##(Consumers) Backoff exponencial, límites y DLT - Dead Letter Topic (`@RetryableTopic`)
+## (Consumers) Backoff exponencial, límites y DLT - Dead Letter Topic (`@RetryableTopic`)
 Evita que un mensaje que falla “atasque” el consumidor y permite reintentos controlados sin bloquear el hilo del listener; si los reintentos fallan, el mensaje va a un DLT (dead letter topic / DLT) para inspección/retención. Spring Kafka ofrece @RetryableTopic para crear automáticamente topics de retry y DLQ. (Disponible desde Spring Kafka 2.7).
 
 ```java
