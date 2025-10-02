@@ -35,7 +35,7 @@ spring:
       enable.idempotence: true
 ```
 
-`
+```bash
 Según el ejemplo este sería el ciclo:
 Intento 1: 5s
 Backoff 1: 0.15s
@@ -51,7 +51,7 @@ Intento 6: 5s
 
 Total = 30.75s
 Como el delivery.timeout eran 60s se llegan a cumplir todos los reintentos, si fuese de 20s llegaría a hacer solo 3.
-`
+```
 
 ### Parámetros clave en el Producer
 Estos van en el application.yml o application.properties de la aplicación:
