@@ -1,4 +1,4 @@
-# Robustez mensajería ante fallos
+# Reintentos
 Para evitar problemas como pérdidas de mensajes, duplicados y demás tenemos que tener estrategias que nos permitan evitar precisamente esta serie de problemas recurrentes en este tipo de tecnologías, para ello disponemos de las opciones que podemos ver a continuación.
 
 ## (Consumers) Backoff exponencial, límites y DLT - Dead Letter Topic (`@RetryableTopic`)
@@ -48,13 +48,16 @@ Hay varias estrategias, depende del negocio:
 Cuando produces (envías) un mensaje a Kafka, el producer espera una confirmación (acknowledgement) de los brokers. Ese ACK indica que el broker (o varios) ya recibieron y guardaron el mensaje en el log.
 
 * Configuración principal: acks
-   * `acks`=0 (fire and forget): El producer no espera ninguna confirmación. Es ultra rápido (latencia mínima), pero si el broker falla o el mensaje se pierde, no te enteras.
+   * `acks`=0 (fire and forget): El producer no espera ninguna confirmación así que nunca reintenta. Es ultra rápido (latencia mínima), pero si el broker falla o el mensaje se pierde, no te enteras.
+
 ⚠️ Nota: Se usa cuando la pérdida de algunos mensajes no importa (ejemplo: métricas, logs que no son críticos).
 
-   * `acks`=1 (default): El broker líder de la partición confirma que ha recibido el mensaje y lo ha escrito en su log. Los replicas no confirman todavía, si el líder cae después de escribir pero antes de replicar, puedes perder mensajes.
+   * `acks`=1 (default): El broker líder de la partición confirma que ha recibido el mensaje y lo ha escrito en su log. Los replicas no confirman todavía, si el líder cae después de escribir pero antes de replicar, puedes perder mensajes. Aquí sí hay reintentos.
+
 ⚠️ Nota: Equilibrio entre rendimiento y fiabilidad.
 
-   * `acks`=all o `acks`=-1: El líder espera a que todas las réplicas sincronizadas (ISR) confirmen antes de enviar el ACK al producer. Máxima durabilidad: el mensaje se considera confirmado solo si está replicado pero es más lento que acks=1, porque depende de varias confirmaciones.
+   * `acks`=all o `acks`=-1: El líder espera a que todas las réplicas sincronizadas (ISR) confirmen antes de enviar el ACK al producer. Máxima durabilidad: el mensaje se considera confirmado solo si está replicado pero es más lento que acks=1, porque depende de varias confirmaciones. También hay reintentos.
+
 ⚠️ Nota:  Se usa cuando no quieres perder mensajes bajo ningún fallo.
 
 ## (Producer) Idempotencia en el productor (evitar duplicados en Kafka)
