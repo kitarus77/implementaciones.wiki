@@ -20,6 +20,39 @@ Cuando produces (envías) un mensaje a Kafka, el producer espera una confirmaci�
 ## (Producer) Reintentos en el productor
 El producer reintenta enviar un mensaje cuando no recibe el ACK esperado dentro del tiempo límite o hay un error transitorio.
 
+```yml
+# Ejemplo suave para una app con outbox pattern (explicado más adelante)
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    microservice-topic: identity-events
+    producer:
+      acks: all
+      retries: 6
+      delivery-timeout-ms: 60000
+      retry.backoff.ms: 150
+      request.timeout.ms: 5000
+      enable.idempotence: true
+```
+
+`
+Según el ejemplo este sería el ciclo:
+Intento 1: 5s
+Backoff 1: 0.15s
+Intento 2: 5s
+Backoff 2: 0.15s
+Intento 3: 5s
+Backoff 3: 0.15s
+Intento 4: 5s
+Backoff 4: 0.15s
+Intento 5: 5s
+Backoff 5: 0.15s
+Intento 6: 5s
+
+Total = 30.75s
+Como el delivery.timeout eran 60s se llegan a cumplir todos los reintentos, si fuese de 20s llegaría a hacer solo 3.
+`
+
 ### Parámetros clave en el Producer
 Estos van en el application.yml o application.properties de la aplicación:
 1. `retries`: Número máximo de reintentos antes de fallar. Ejemplo: retries=5 → intenta 5 veces más. En Kafka 2.x+, el valor por defecto es Integer.MAX_VALUE (reintentos ilimitados).
