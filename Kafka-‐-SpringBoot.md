@@ -267,4 +267,4 @@ Así evitas strings sueltos y errores de formato.
 5. Dead Letter Queue (DLQ)
     * Si un consumidor no puede procesar un evento → envíalo a topic-dlq.
 
-Para más detalles de Kafka y entrar en un desarrollo más avanzado del mismo se puede consultar [en el siguiente enlace](https://github.com/kitarus77/implementaciones/wiki/Kafka-%E2%80%90-avanzado).
+🆙 Para más detalles de Kafka y entrar en un desarrollo más avanzado del mismo se puede consultar [en el siguiente enlace](https://github.com/kitarus77/implementaciones/wiki/Kafka-%E2%80%90-avanzado).
