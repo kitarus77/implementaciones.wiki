@@ -1,5 +1,58 @@
 # Reintentos
-Para evitar problemas como pérdidas de mensajes, duplicados y demás tenemos que tener estrategias que nos permitan evitar precisamente esta serie de problemas recurrentes en este tipo de tecnologías, para ello disponemos de las opciones que podemos ver a continuación.
+En sistemas como este nos podemos encontrar que se puedan perder mensajes o bien no llegar al destino por cualquier razón, para ellos existen los sistemas de reintento para poder definir estrategias para que finalmente esos mensajes terminen llegando.
+
+## (Producer) ACK - acknowledgement
+Cuando produces (envías) un mensaje a Kafka, el producer espera una confirmación (acknowledgement) de los brokers. Ese ACK indica que el broker (o varios) ya recibieron y guardaron el mensaje en el log. Mediante esta propiedad es cuando se determina si se necesitan reintentos.
+
+* Configuración principal: acks
+   * `acks`=0 (fire and forget): El producer no espera ninguna confirmación así que nunca reintenta. Es ultra rápido (latencia mínima), pero si el broker falla o el mensaje se pierde, no te enteras.
+
+⚠️ Nota: Se usa cuando la pérdida de algunos mensajes no importa (ejemplo: métricas, logs que no son críticos).
+
+   * `acks`=1 (default): El broker líder de la partición confirma que ha recibido el mensaje y lo ha escrito en su log. Los replicas no confirman todavía, si el líder cae después de escribir pero antes de replicar, puedes perder mensajes. Aquí sí hay reintentos.
+
+⚠️ Nota: Equilibrio entre rendimiento y fiabilidad.
+
+   * `acks`=all o `acks`=-1: El líder espera a que todas las réplicas sincronizadas (ISR) confirmen antes de enviar el ACK al producer. Máxima durabilidad: el mensaje se considera confirmado solo si está replicado pero es más lento que acks=1, porque depende de varias confirmaciones. También hay reintentos.
+
+⚠️ Nota:  Se usa cuando no quieres perder mensajes bajo ningún fallo.
+
+## (Producer) Reintentos en el productor
+El producer reintenta enviar un mensaje cuando no recibe el ACK esperado dentro del tiempo límite o hay un error transitorio.
+
+### Parámetros clave en el Producer
+Estos van en el application.yml o application.properties de la aplicación:
+1. `retries`: Número máximo de reintentos antes de fallar. Ejemplo: retries=5 → intenta 5 veces más. En Kafka 2.x+, el valor por defecto es Integer.MAX_VALUE (reintentos ilimitados).
+
+2. `delivery.timeout.ms`: Tiempo máximo total para entregar un mensaje (incluyendo todos los reintentos). Si se pasa este tiempo → el envío falla. Default: 120000 ms (2 min).
+
+3. `retry.backoff.ms`: Tiempo de espera entre reintentos (delay antes de enviar al broker de nuevo). Default: 100 ms.
+
+4. `request.timeout.ms`: Tiempo máximo que el producer espera un ACK del broker antes de considerar el envío como fallido. Default: 30 s.
+
+5. `enable.idempotence` **(muy importante en reintentos)** : Si es true, el producer asegura que no habrá duplicados en los reintentos. Para activarlo la config debe ser: acks = all, retries > 0 y max.in.flight.requests.per.connection <= 5.
+
+6. `max.in.flight.requests.per.connection`: Número máximo de requests enviadas por el producer a un broker antes de recibir ACKs, controla la concurrencia y evita reordenamiento de mensajes si hay reintentos. Valores típicos 1 → estricto orden de envío, cada mensaje espera ACK antes de enviar el siguiente, 5 (default en Kafka 2.x) → hasta 5 mensajes “en vuelo” al mismo tiempo.
+
+También se puede configurar programáticamente en nuestro `KafkaConfig`:
+```java
+Properties props = new Properties();
+props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+
+// Retries
+props.put(ProducerConfig.RETRIES_CONFIG, 5);
+props.put(ProducerConfig.RETRY_BACKOFF_MS_CONFIG, 200);
+
+// Timeouts
+props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 15000);
+props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 60000);
+
+// Idempotencia para evitar duplicados en reintentos
+props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+props.put(ProducerConfig.ACKS_CONFIG, "all");
+```
 
 ## (Consumers) Backoff exponencial, límites y DLT - Dead Letter Topic (`@RetryableTopic`)
 Evita que un mensaje que falla “atasque” el consumidor y permite reintentos controlados sin bloquear el hilo del listener; si los reintentos fallan, el mensaje va a un DLT (dead letter topic / DLT) para inspección/retención. Spring Kafka ofrece @RetryableTopic para crear automáticamente topics de retry y DLQ. (Disponible desde Spring Kafka 2.7).
@@ -43,22 +96,6 @@ Hay varias estrategias, depende del negocio:
 
 * `@RetryableTopic` crea listeners para los topics de retry y el DLT, por lo que no bloquea el listener original. 
 * Si no quieres que Spring cree topics automáticamente, puedes gestionar retry topics y DLT manualmente (más laborioso).
-
-## (Producer) ACK - acknowledgement
-Cuando produces (envías) un mensaje a Kafka, el producer espera una confirmación (acknowledgement) de los brokers. Ese ACK indica que el broker (o varios) ya recibieron y guardaron el mensaje en el log.
-
-* Configuración principal: acks
-   * `acks`=0 (fire and forget): El producer no espera ninguna confirmación así que nunca reintenta. Es ultra rápido (latencia mínima), pero si el broker falla o el mensaje se pierde, no te enteras.
-
-⚠️ Nota: Se usa cuando la pérdida de algunos mensajes no importa (ejemplo: métricas, logs que no son críticos).
-
-   * `acks`=1 (default): El broker líder de la partición confirma que ha recibido el mensaje y lo ha escrito en su log. Los replicas no confirman todavía, si el líder cae después de escribir pero antes de replicar, puedes perder mensajes. Aquí sí hay reintentos.
-
-⚠️ Nota: Equilibrio entre rendimiento y fiabilidad.
-
-   * `acks`=all o `acks`=-1: El líder espera a que todas las réplicas sincronizadas (ISR) confirmen antes de enviar el ACK al producer. Máxima durabilidad: el mensaje se considera confirmado solo si está replicado pero es más lento que acks=1, porque depende de varias confirmaciones. También hay reintentos.
-
-⚠️ Nota:  Se usa cuando no quieres perder mensajes bajo ningún fallo.
 
 ## (Producer) Idempotencia en el productor (evitar duplicados en Kafka)
 Cuando se reintenta enviar un mensaje, evita que el broker no almacene duplicados. Kafka tiene soporte nativo para productores idempotentes.
