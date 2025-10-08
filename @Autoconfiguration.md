@@ -75,9 +75,15 @@ public class KafkaAutoConfiguration {
 ```
 
 3. Archivo de carga automática
-Hay que crear un archivo en la aplicación para detectar los archivos que deben autoconfigurarse_src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports_
+Hay que crear un archivo en la aplicación para detectar los archivos que deben autoconfigurarse 
+
+```bash
+src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+```
 
 Dentro de ese archivo metemos las clases de `@Autoconfigure`
 ```bash
 com.kitarsoft.kafka.config.KafkaAutoConfiguration
 ```
+
+Con esto ya tenemos preparada la librería para que aquellas aplicaciones que importen dicha librería, esta se auto configure sin necesidad de tener que hacer toda la config en la aplicación de destino.
